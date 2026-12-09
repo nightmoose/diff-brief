@@ -4,7 +4,7 @@ Diff Brief is a one-page briefing tool for data teams. Analytics engineers and d
 
 Category: workplace efficiency.
 
-Live app: LIVE_URL_TBD
+Live app: https://main.dpyqq35ltjl69.amplifyapp.com
 
 ![Diff Brief](docs/screenshot.png)
 
@@ -54,23 +54,22 @@ Other scripts:
 - `npm test` — Vitest unit tests
 - `npm run build` — static build in `dist/`
 - `npm run preview` — serve `dist/` (default `http://localhost:4173`)
-- `npm run test:e2e` — Playwright against `BASE_URL` (default `http://localhost:4173`), using the installed Google Chrome channel
+- `npm run test:e2e` — Playwright against `BASE_URL` (default `http://localhost:4173`), using the inst## Deploy to AWS Amplify
 
-## Deploy to AWS Amplify
-
-This repo includes `amplify.jsonc` for a static Vite single-page app on Amplify Gen 3 (Basic plan, $0): `npm ci`, `npm run build`, output directory `dist`, and `spa_fallback` set to `/index.html`. There is no backend, database, or sign-in.
-
-The project was built with the AWS Agent Toolkit aws-amplify skill, installed via `npx skills add aws/agent-toolkit-for-aws/skills --skill aws-amplify` (see `skills-lock.json`).
-
-From this directory, after `aws` credentials are available:
+The live app is a static site on AWS Amplify Hosting (manual deploy of the built `dist/` folder, production branch `main`), with no backend, database, sign-in, functions or any other AWS service. Running cost: effectively $0 (free tier allowances, no build minutes because it is a manual deploy, no log delivery).
 
 ```bash
-aws amplifygen3 app list
-aws amplifygen3 create --name diff-brief
-npm run build
-aws amplifygen3 deploy
+npm ci && npm run build
+# zip the contents of dist/ into dist.zip, then:
+aws amplify create-app --name diff-brief --platform WEB
+aws amplify create-branch --app-id <appId> --branch-name main --stage PRODUCTION --no-enable-auto-build
+aws amplify create-deployment --app-id <appId> --branch-name main      # prints zipUploadUrl and jobId
+curl -X PUT -H 'Content-Type: application/zip' --data-binary @dist.zip "<zipUploadUrl>"
+aws amplify start-deployment --app-id <appId> --branch-name main --job-id <jobId>
 ```
 
-`create` reads `amplify.jsonc`. `deploy` publishes the preview environment and prints the URL. Use that URL in place of `LIVE_URL_TBD`. Do not pass `-e production` until you mean to update production.
+The site is then served at `https://main.<appId>.amplifyapp.com`. The repo also carries `amplify.jsonc` for the Amplify Gen 3 CLI (`aws amplifygen3 create`, `deploy`), which needs permission to create the service roles it manages; see `docs/DEPLOY.md`.
+
+The project was built with the AWS Agent Toolkit `aws-amplify` skill, installed with `npx skills add aws/agent-toolkit-for-aws/skills --skill aws-amplify` (see `skills-lock.json`) and with `aws agent-toolkit add-skill --skill-name aws-amplify`.
 
 #AWSAmplifyCompetition

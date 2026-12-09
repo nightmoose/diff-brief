@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.2 - 2026-12-09
+
+- Live on AWS Amplify Hosting (production branch `main`): https://main.dpyqq35ltjl69.amplifyapp.com. README and docs/DEPLOY.md now describe the manual-deploy path; the same 6 browser tests pass against the live URL.
+- Documentation-only change (no application code changed). The app code in 0.1.0 and 0.1.1 was written with the Cursor agent CLI (model grok-4.7-low-fast).
+
 ## 0.1.1 - 2026-12-08
 
 - Group downstream impact to one row per node: minimum hops, strongest reason, worst severity, and the change labels that reach it.
