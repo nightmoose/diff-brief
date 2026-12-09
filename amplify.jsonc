@@ -1,0 +1,12 @@
+{
+  // Static Vite SPA for Amplify Gen 3. No backend, no adapter.
+  // output_directory "dist" is the Vite build folder (getting-started framework table).
+  // spa_fallback serves index.html for client routes without rewriting asset URLs.
+  "name": "diff-brief",
+  "deploy": {
+    "install": "npm ci",
+    "build": "npm run build",
+    "output_directory": "dist"
+  },
+  "spa_fallback": "/index.html"
+}

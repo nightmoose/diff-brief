@@ -1,0 +1,65 @@
+diff --git a/models/orders.sql b/models/orders.sql
+--- a/models/orders.sql
++++ b/models/orders.sql
+@@ -1,8 +1,8 @@
+ select
+     order_id,
+     customer_id,
+-    amount,
+-    discount_code,
++    amount as order_total,
+     status,
+-    ordered_at
++    ordered_at,
++    gift_note
+ from {{ source('raw', 'orders') }}
+diff --git a/models/orders.yml b/models/orders.yml
+--- a/models/orders.yml
++++ b/models/orders.yml
+@@ -1,40 +1,41 @@
+ version: 2
+ 
+ models:
+   - name: orders
+     description: One row per order for the ecommerce mart.
+     config:
+       contract:
+         enforced: true
+     columns:
+       - name: order_id
+         data_type: bigint
+         constraints:
+           - type: not_null
+           - type: primary_key
+         tests:
+           - not_null
+           - unique
+       - name: customer_id
+-        data_type: bigint
++        data_type: int
+         constraints:
+           - type: not_null
+         tests:
+           - not_null
+-      - name: amount
++      - name: order_total
+         data_type: numeric(12,2)
+         description: Gross merchandise value before tax.
+-      - name: discount_code
+-        data_type: varchar(32)
+       - name: status
+         data_type: varchar(32)
+         constraints:
+           - type: not_null
+         tests:
+           - not_null
+           - accepted_values:
+-              values: ['placed', 'shipped', 'returned', 'cancelled']
++              values: ['placed', 'shipped', 'cancelled']
+       - name: ordered_at
+         data_type: timestamp
+         constraints:
+           - type: not_null
++      - name: gift_note
++        data_type: varchar(255)
++        description: Optional note printed on the packing slip.

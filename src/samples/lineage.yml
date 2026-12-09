@@ -1,0 +1,49 @@
+nodes:
+  - id: stg_orders
+    type: model
+    owner: "@analytics-eng"
+    depends_on: [raw.orders]
+    uses_columns:
+      raw.orders: [order_id, customer_id, amount, discount_code, status, ordered_at]
+  - id: stg_customers
+    type: model
+    owner: "@analytics-eng"
+    depends_on: [raw.customers]
+    uses_columns:
+      raw.customers: [customer_id, email]
+  - id: orders
+    type: model
+    owner: "@analytics-eng"
+    depends_on: [stg_orders]
+    uses_columns:
+      stg_orders: [order_id, customer_id, amount, status, ordered_at]
+  - id: dim_customers
+    type: model
+    owner: "@analytics-eng"
+    depends_on: [stg_customers]
+  - id: fct_orders
+    type: model
+    owner: "@analytics-eng"
+    depends_on: [orders, dim_customers]
+    uses_columns:
+      orders: [order_id, customer_id, amount, status, ordered_at]
+  - id: revenue_mart
+    type: model
+    owner: "@analytics-eng"
+    depends_on: [fct_orders]
+  - id: orders_nightly
+    type: job
+    owner: "@data-platform"
+    depends_on: [fct_orders]
+  - id: finance_dashboard
+    type: dashboard
+    owner: "@finance-analytics"
+    depends_on: [fct_orders, revenue_mart]
+  - id: warehouse_orders_export
+    type: export
+    owner: "@revops"
+    depends_on: [fct_orders]
+  - id: churn_model
+    type: ml_model
+    owner: "@ml-eng"
+    depends_on: [fct_orders, dim_customers]
